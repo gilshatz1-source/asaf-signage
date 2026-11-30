@@ -367,7 +367,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:470px 1fr 470px;gap:
     var up=holidays.filter(function(h){return dayDiff(h.iso)>=0}).slice(0,5),html='';
     up.forEach(function(h,i){
       var n=dayDiff(h.iso),ds=new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(isoToDate(h.iso));
-      html+='<div class="hol'+(i===0?' next':'')+(n===0?' today':'')+'"><div><div class="nm">'+esc(h.name)+'</div><div class="dt">'+ds+'</div></div><div class="badge">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</div></div>';
+      html+='<div class="hol'+(i===0?' next':'')+(n===0?' today':'')+'"><div><div class="nm"'+(h.name.length>11?' style="font-size:28px"':'')+'>'+esc(h.name)+'</div><div class="dt">'+ds+'</div></div><div class="badge">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</div></div>';
     });
     $('hlist').innerHTML=html||'<div class="hol"><div class="nm">אין נתונים כרגע</div></div>';
   }
