@@ -26,6 +26,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .msg{font-size:96px;font-weight:800;line-height:1.25;text-wrap:balance}
 .from{font-size:40px;font-weight:300;color:var(--gray);margin-top:36px}
 footer{height:84px;flex:none;background:#000;border-top:2px solid #2a2d30;display:flex;align-items:center;padding:0 64px;font-size:30px;color:var(--gray)}
+.compact footer{display:none}
 </style>
 </head>
 <body>
@@ -49,10 +50,15 @@ footer{height:84px;flex:none;background:#000;border-top:2px solid #2a2d30;displa
 <script>
 (function(){
   function fit(){
-    var s=Math.min(innerWidth/1920,innerHeight/1080), st=document.getElementById('stage');
+    // Stage is 1920 wide; its height follows the screen/zone so the page also fills a zone above a bottom ticker.
+    var H=Math.max(900,Math.min(1080,Math.round(1920*innerHeight/innerWidth)));
+    var st=document.getElementById('stage');
+    st.style.height=H+'px';
+    document.body.classList.toggle('compact',H<1070);
+    var s=Math.min(innerWidth/1920,innerHeight/H);
     st.style.transform='scale('+s+')';
     st.style.left=((innerWidth-1920*s)/2)+'px';
-    st.style.top=((innerHeight-1080*s)/2)+'px';
+    st.style.top=((innerHeight-H*s)/2)+'px';
   }
   addEventListener('resize',fit); fit();
   // The message lives in message.json next to this page (fields: kicker, text, from).

@@ -78,6 +78,7 @@ footer .hello{font-size:42px;font-weight:600}
 footer .hello i{font-style:normal;color:var(--orange)}
 footer .st{font-size:26px;color:var(--gray);font-weight:300}
 footer .st.bad{color:var(--orange)}
+.compact footer{display:none}
 </style>
 </head>
 <body>
@@ -136,11 +137,15 @@ footer .st.bad{color:var(--orange)}
 
   /* ---------- scaling to any screen ---------- */
   function fit(){
-    var s = Math.min(innerWidth/1920, innerHeight/1080);
-    var st = document.getElementById('stage');
-    st.style.transform = 'scale('+s+')';
-    st.style.left = ((innerWidth-1920*s)/2)+'px';
-    st.style.top  = ((innerHeight-1080*s)/2)+'px';
+    // Stage is 1920 wide; its height follows the screen/zone so the page also fills a zone above a bottom ticker.
+    var H=Math.max(900,Math.min(1080,Math.round(1920*innerHeight/innerWidth)));
+    var st=document.getElementById('stage');
+    st.style.height=H+'px';
+    document.body.classList.toggle('compact',H<1070);
+    var s=Math.min(innerWidth/1920,innerHeight/H);
+    st.style.transform='scale('+s+')';
+    st.style.left=((innerWidth-1920*s)/2)+'px';
+    st.style.top=((innerHeight-H*s)/2)+'px';
   }
   addEventListener('resize', fit); fit();
 
