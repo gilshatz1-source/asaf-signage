@@ -1,0 +1,28 @@
+name: update-news
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-news
+  cancel-in-progress: true
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch ynet feeds
+        run: python3 scripts/fetch_news.py
+      - name: Publish news.json to the news-data branch
+        run: |
+          mkdir -p /tmp/out && cp news.json /tmp/out/news.json
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git checkout --orphan news-data
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/out/news.json news.json
+          git add news.json
+          git commit -m "news $(date -u +%FT%TZ)"
+          git push -f origin news-data

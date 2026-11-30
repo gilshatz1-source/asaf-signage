@@ -8,14 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: 1920x1080 stage, scaled to fit. Right column = weather (primary), left column = holidays. Header = brand + clock. */
+/* One unified 1920x1080 screen, scaled to fit any TV.
+   Left: weather / daily times / Shabbat. Center: management announcements. Right: holidays + notices.
+   Bottom: permanent ynet news + sports ticker. */
 :root{
-  --bg:#0f1011;
-  --panel:#1b1d1f;
-  --panel-2:#25282b;
-  --orange:#F47B20;
-  --gray:#8d949b;
-  --text:#f4f4f2;
+  --bg:#0f1011; --panel:#1b1d1f; --panel-2:#25282b; --line:#2f3336;
+  --orange:#F47B20; --gray:#8d949b; --text:#f4f4f2;
   --font:'Heebo','Arial Hebrew',Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -23,288 +21,433 @@ html,body{height:100%;background:#000;overflow:hidden}
 body{font-family:var(--font);color:var(--text)}
 #stage{position:absolute;top:0;left:0;width:1920px;height:1080px;background:var(--bg);transform-origin:top left;display:flex;flex-direction:column}
 
-/* header */
-header{height:150px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-bottom:6px solid var(--orange);background:#000}
-.brand{display:flex;align-items:center;gap:28px}
-.brand .mark{font-size:96px;font-weight:800;letter-spacing:2px;line-height:1;color:var(--text)}
-.brand .rule{width:6px;height:76px;background:var(--orange)}
-.brand .sub{font-size:40px;font-weight:300;color:var(--gray);line-height:1.2}
-.brand .sub b{display:block;font-weight:600;color:var(--text);font-size:44px}
-.clock{text-align:left;direction:ltr}
-.clock .time{font-size:104px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-.clockwrap{display:flex;align-items:center;gap:40px}
-.dates{direction:rtl;text-align:right;line-height:1.25}
-.dates .g{font-size:40px;font-weight:600}
-.dates .h{font-size:34px;font-weight:300;color:var(--orange)}
+/* ---------- header ---------- */
+header{height:132px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 48px;background:#000;border-bottom:6px solid var(--orange);direction:ltr}
+.hl,.hc,.hr{direction:rtl}
+.hl{display:flex;align-items:center;gap:26px;justify-self:start}
+.hr{justify-self:end}
+.hc{text-align:center;line-height:1.2}
+.hc .g{font-size:42px;font-weight:600}
+.hc .h{font-size:32px;font-weight:300;color:var(--orange)}
+.clock{display:flex;align-items:center;gap:20px;direction:ltr}
+.clock svg{width:58px;height:58px;flex:none}
+.clock .time{font-size:96px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.loc{display:flex;align-items:center;gap:14px;font-size:38px;font-weight:600}
+.loc svg{width:40px;height:40px;flex:none}
+.brand{display:flex;align-items:center;gap:22px}
+.brand .mark{font-size:84px;font-weight:800;line-height:1;letter-spacing:1px}
+.brand .rule{width:5px;height:64px;background:var(--orange)}
+.brand .sub{font-size:30px;font-weight:300;color:var(--gray);line-height:1.2}
+.brand .sub b{display:block;font-weight:600;color:var(--text);font-size:34px}
 
-/* main */
-main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:32px 64px}
-.panel{background:var(--panel);border-radius:24px;padding:28px 44px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
-.label{font-size:34px;font-weight:600;color:var(--gray);display:flex;align-items:center;gap:16px;margin-bottom:12px}
-.label::before{content:"";width:14px;height:34px;background:var(--orange);border-radius:3px}
+/* ---------- main grid ---------- */
+main{flex:1;min-height:0;display:grid;grid-template-columns:470px 1fr 470px;gap:28px;padding:20px 40px 16px;direction:ltr}
+.col{display:flex;flex-direction:column;gap:16px;min-height:0;direction:rtl}
+.panel{background:var(--panel);border-radius:22px;padding:14px 24px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.label{font-size:30px;font-weight:600;color:var(--gray);display:flex;align-items:center;gap:14px;margin-bottom:6px;flex:none}
+.label::before{content:"";width:10px;height:30px;background:var(--orange);border-radius:3px}
 
 /* weather */
-.now{display:flex;align-items:center;gap:48px;flex:1;min-height:0}
-.now .ic{width:210px;height:210px;flex:none}
-.now .temp{font-size:190px;font-weight:300;line-height:.9;direction:ltr;font-variant-numeric:tabular-nums}
-.now .temp sup{font-size:90px;font-weight:300;color:var(--orange);vertical-align:top;position:relative;top:18px}
-.now .desc{font-size:56px;font-weight:600}
-.now .city{font-size:44px;font-weight:300;color:var(--gray);margin-top:6px}
-.stats{display:flex;gap:24px;margin:4px 0 22px}
-.stat{flex:1;background:var(--panel-2);border-radius:16px;padding:14px 24px}
-.stat span{display:block;font-size:28px;color:var(--gray);font-weight:300}
-.stat b{font-size:42px;font-weight:600;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
-.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
-.day{background:var(--panel-2);border-radius:18px;padding:14px 8px;text-align:center}
+#weather{flex:none}
+.now{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.now .ic{width:96px;height:96px;flex:none}
+.now .temp{font-size:116px;font-weight:300;line-height:1;direction:ltr;font-variant-numeric:tabular-nums}
+.now .temp sup{font-size:52px;color:var(--orange);vertical-align:top;position:relative;top:8px}
+.now .dd{text-align:center}
+.desc{font-size:34px;font-weight:600;margin-top:2px;white-space:nowrap}
+.stats{display:flex;justify-content:space-between;gap:6px;font-size:23px;color:var(--gray);font-weight:300;margin:2px 0 10px;white-space:nowrap}
+.stats b{color:var(--text);font-weight:600;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+.fc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.day{background:var(--panel-2);border-radius:14px;padding:6px 2px;text-align:center}
 .day.first{outline:3px solid var(--orange)}
-.day .n{font-size:32px;white-space:nowrap;font-weight:600}
-.day svg{width:76px;height:76px;margin:4px 0}
-.day .hi{font-size:42px;font-weight:600;direction:ltr;display:block;line-height:1.1}
-.day .lo{font-size:32px;color:var(--gray);direction:ltr;display:block;line-height:1.2}
+.day .n{font-size:24px;font-weight:600;white-space:nowrap}
+.day svg{width:46px;height:46px}
+.tmp{white-space:nowrap}
+.day .hi{font-size:30px;font-weight:600;direction:ltr;display:inline-block;line-height:1.1}
+.day .lo{font-size:24px;color:var(--gray);direction:ltr;display:inline-block;margin-inline-start:8px}
+
+/* zmanim */
+#zmanim{flex:1}
+.zrows{display:flex;flex-direction:column;flex:1;justify-content:space-between}
+.z{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:2px 0;font-size:27px}
+.z:last-child{border-bottom:none}
+.z span{color:var(--gray);font-weight:300}
+.z b{font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
+
+/* shabbat */
+#shabbat{flex:none;border-inline-start:8px solid var(--orange)}
+.sh-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sh-top .p{font-size:32px;font-weight:800;color:var(--orange)}
+.sh-times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sh-times div{background:var(--panel-2);border-radius:12px;padding:4px 10px;text-align:center}
+.sh-times span{display:block;font-size:21px;color:var(--gray);font-weight:300}
+.sh-times b{font-size:36px;font-weight:600;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+
+/* center announcements */
+.center{display:flex;flex-direction:column;gap:22px;min-height:0;direction:rtl}
+#announce{flex:1;position:relative;background:linear-gradient(160deg,#222527,#16181a);border-radius:26px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:50px 80px}
+#announce::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:18px;background:var(--orange)}
+#announce .wm{position:absolute;inset-inline-end:-40px;bottom:-70px;font-size:560px;font-weight:800;color:#ffffff08;line-height:1;pointer-events:none}
+.msg{position:absolute;inset:0;padding:50px 90px 50px 80px;display:flex;flex-direction:column;justify-content:center;gap:28px;opacity:0;transition:opacity .9s ease;text-align:right}
+.msg.on{opacity:1}
+.msg .k{font-size:40px;font-weight:600;color:var(--orange);display:flex;align-items:center;gap:16px}
+.msg .k::after{content:"";height:3px;width:120px;background:var(--orange)}
+.msg .t{font-weight:800;line-height:1.2}
+.msg .f{font-size:38px;color:var(--gray);font-weight:300}
+.dots{position:absolute;bottom:22px;inset-inline-start:0;inset-inline-end:0;display:flex;justify-content:center;gap:12px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#44494e}
+.dots i.on{background:var(--orange)}
+#important{flex:none;display:none;align-items:center;gap:26px;background:var(--orange);color:#000;border-radius:20px;padding:14px 34px}
+#important.show{display:flex}
+#important .tag{flex:none;font-size:32px;font-weight:800;background:#000;color:var(--orange);border-radius:12px;padding:6px 22px}
+#important .tx{font-size:44px;font-weight:800;line-height:1.15}
 
 /* holidays */
-.list{display:flex;flex-direction:column;gap:14px;margin-top:10px;flex:1;min-height:0}
-.hol{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:1;background:var(--panel-2);border-radius:18px;padding:12px 30px;border-inline-start:10px solid var(--panel-2)}
+#holidays{flex:1}
+.hlist{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.hol{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;background:var(--panel-2);border-radius:16px;padding:8px 20px;border-inline-start:8px solid var(--panel-2);min-height:0}
 .hol.next{border-inline-start-color:var(--orange);background:#2c2a28}
-.hol .nm{white-space:nowrap;font-size:42px;font-weight:600;line-height:1.15}
-.hol .dt{font-size:30px;color:var(--gray);font-weight:300;margin-top:4px}
-.hol .badge{flex:none;font-size:30px;font-weight:600;color:#000;background:var(--orange);border-radius:999px;padding:6px 22px;white-space:nowrap}
-.hol:not(.next) .badge{background:transparent;color:var(--text);border:2px solid #4a4f55}
-.hol.today .badge{background:var(--orange);color:#000;border:none}
+.hol .nm{white-space:nowrap;font-size:34px;font-weight:600;line-height:1.1}
+.hol .dt{font-size:22px;color:var(--gray);font-weight:300;margin-top:2px;white-space:nowrap}
+.hol .badge{flex:none;font-size:24px;font-weight:600;color:var(--text);border:2px solid #4a4f55;border-radius:999px;padding:4px 16px;white-space:nowrap}
+.hol.next .badge,.hol.today .badge{background:var(--orange);color:#000;border-color:var(--orange)}
 
-/* footer */
-footer{height:84px;flex:none;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-top:2px solid #2a2d30}
-footer .hello{font-size:42px;font-weight:600}
-footer .hello i{font-style:normal;color:var(--orange)}
-footer .st{font-size:26px;color:var(--gray);font-weight:300}
-footer .st.bad{color:var(--orange)}
-.compact footer{display:none}
+/* notices */
+#notes{flex:none;display:none}
+#notes.show{display:flex}
+#notes ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+#notes li{font-size:30px;font-weight:400;line-height:1.25;padding-inline-start:26px;position:relative}
+#notes li::before{content:"";position:absolute;inset-inline-start:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--orange)}
+
+/* ---------- ticker ---------- */
+#ticker{height:100px;flex:none;display:flex;background:#000;border-top:4px solid var(--orange);direction:ltr;position:relative;overflow:hidden}
+#ticker .lab{flex:none;order:2;width:300px;background:var(--orange);color:#000;display:flex;align-items:center;justify-content:center;gap:14px;font-size:46px;font-weight:800;direction:rtl;z-index:2;box-shadow:-18px 0 24px #000}
+#ticker .lab i{font-style:normal;font-weight:300}
+#ticker .view{flex:1;order:1;position:relative;overflow:hidden}
+#track{position:absolute;top:0;bottom:0;right:0;display:flex;align-items:center;white-space:nowrap;will-change:transform}
+.copy{display:flex;align-items:center;direction:rtl}
+.it{display:flex;align-items:center;gap:16px;font-size:46px;font-weight:400;padding:0 30px}
+.it .tg{font-size:26px;font-weight:600;color:#000;background:var(--gray);border-radius:8px;padding:2px 14px}
+.it.flash .tg{background:var(--orange)}
+.it.sport .tg{background:#e9e9e6}
+.sep{width:14px;height:14px;background:var(--orange);border-radius:50%;flex:none}
+
+#offline{position:absolute;top:8px;inset-inline-start:12px;font-size:20px;color:var(--orange);z-index:5;opacity:.9}
 </style>
 </head>
 <body>
 <div id="stage">
   <header>
-    <div class="brand">
-      <div class="mark">אסף</div>
-      <div class="rule"></div>
-      <div class="sub"><b>ייצור אביזרים בע״מ</b>קבלן משנה תעשייתי</div>
+    <div class="hl">
+      <div class="clock">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#F47B20" stroke-width="5"/><path d="M32 16v17l11 7" fill="none" stroke="#f4f4f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="time" id="time">--:--</div>
+      </div>
     </div>
-    <div class="clockwrap">
-      <div class="dates"><div class="g" id="gdate"></div><div class="h" id="hdate"></div></div>
-      <div class="clock"><div class="time" id="time">--:--</div></div>
+    <div class="hc">
+      <div class="g" id="gdate"></div>
+      <div class="h" id="hdate"></div>
+    </div>
+    <div class="hr">
+      <div class="brand">
+        <div class="mark">אסף</div>
+        <div class="rule"></div>
+        <div class="sub"><b>ייצור אביזרים בע״מ</b><span class="loc2">ירוחם</span></div>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="panel" id="weather">
-      <div class="label">מזג אוויר</div>
-      <div class="now">
-        <div class="ic" id="nowIcon"></div>
-        <div>
+    <!-- left column -->
+    <div class="col">
+      <section class="panel" id="weather">
+        <div class="label">מזג אוויר בירוחם</div>
+        <div class="now">
+          <div class="dd"><div class="ic" id="nowIcon"></div><div class="desc" id="desc">טוען נתונים</div></div>
           <div class="temp" id="temp">--<sup>°</sup></div>
         </div>
-        <div>
-          <div class="desc" id="desc">טוען נתונים</div>
-          <div class="city">ירוחם</div>
+        <div class="stats">
+          <span>לחות <b id="hum">--%</b></span>
+          <span>מורגש <b id="feels">--°</b></span>
+          <span>רוח <b id="wind">--</b></span>
         </div>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>מורגש כמו</span><b id="feels">--°</b></div>
-        <div class="stat"><span>לחות</span><b id="hum">--%</b></div>
-        <div class="stat"><span>רוח</span><b id="wind">-- קמ״ש</b></div>
-      </div>
-      <div class="fc" id="fc"></div>
-    </section>
+        <div class="fc" id="fc"></div>
+      </section>
+      <section class="panel" id="zmanim">
+        <div class="label">זמני היום</div>
+        <div class="zrows" id="zrows"></div>
+      </section>
+      <section class="panel" id="shabbat">
+        <div class="sh-top"><div class="label" style="margin:0">שבת</div><div class="p" id="parasha"></div></div>
+        <div class="sh-times">
+          <div><span>הדלקת נרות</span><b id="candles">--:--</b></div>
+          <div><span>צאת שבת</span><b id="havdalah">--:--</b></div>
+        </div>
+      </section>
+    </div>
 
-    <section class="panel" id="holidays">
-      <div class="label">חגים ומועדים</div>
-      <div class="list" id="hlist"></div>
-    </section>
+    <!-- center -->
+    <div class="center">
+      <section id="announce">
+        <div class="wm">אסף</div>
+        <div id="msgs"></div>
+        <div class="dots" id="dots"></div>
+      </section>
+      <div id="important"><div class="tag">הודעה חשובה</div><div class="tx" id="impTx"></div></div>
+    </div>
+
+    <!-- right column -->
+    <div class="col">
+      <section class="panel" id="holidays">
+        <div class="label">חגים ומועדים</div>
+        <div class="hlist" id="hlist"></div>
+      </section>
+      <section class="panel" id="notes">
+        <div class="label">הודעות</div>
+        <ul id="notesList"></ul>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    <div class="hello">ברוכים הבאים ל<i>אסף</i> ייצור אביזרים</div>
-    <div class="st" id="status"></div>
-  </footer>
+  <div id="ticker">
+    <div class="lab"><span>ynet</span><i>חדשות</i></div>
+    <div class="view"><div id="track"></div></div>
+  </div>
+  <div id="offline"></div>
 </div>
 
 <script>
 (function(){
-  var TZ = 'Asia/Jerusalem';
-  var LAT = 30.9878, LON = 34.9300;            // ירוחם
-  var params = new URLSearchParams(location.search);
-  var DEMO = params.has('demo');
+  var TZ='Asia/Jerusalem', LAT=30.9878, LON=34.9300;
+  var DEMO=new URLSearchParams(location.search).has('demo');
+  var REPO_RAW='https://raw.githubusercontent.com/gilshatz1-source/asaf-signage/news-data/news.json';
 
-  /* ---------- scaling to any screen ---------- */
+  /* ---------- scale 1920x1080 to any screen ---------- */
   function fit(){
-    // Stage is 1920 wide; its height follows the screen/zone so the page also fills a zone above a bottom ticker.
-    var H=Math.max(900,Math.min(1080,Math.round(1920*innerHeight/innerWidth)));
-    var st=document.getElementById('stage');
-    st.style.height=H+'px';
-    document.body.classList.toggle('compact',H<1070);
-    var s=Math.min(innerWidth/1920,innerHeight/H);
+    var s=Math.min(innerWidth/1920,innerHeight/1080), st=document.getElementById('stage');
     st.style.transform='scale('+s+')';
     st.style.left=((innerWidth-1920*s)/2)+'px';
-    st.style.top=((innerHeight-H*s)/2)+'px';
+    st.style.top=((innerHeight-1080*s)/2)+'px';
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize',fit); fit();
 
   /* ---------- helpers ---------- */
   function $(id){return document.getElementById(id)}
-  function jerusalemParts(d){
-    var f = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
-    var o={}; f.formatToParts(d).forEach(function(p){o[p.type]=p.value}); return o;
-  }
-  function todayISO(){var p=jerusalemParts(new Date());return p.year+'-'+p.month+'-'+p.day}
-  function dayDiff(iso){
-    var a=todayISO().split('-').map(Number), b=iso.split('-').map(Number);
-    return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);
-  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function parts(d){var f=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}),o={};f.formatToParts(d).forEach(function(p){o[p.type]=p.value});return o}
+  function todayISO(){var p=parts(new Date());return p.year+'-'+p.month+'-'+p.day}
   function isoToDate(iso){var p=iso.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12))}
+  function dayDiff(iso){var a=todayISO().split('-').map(Number),b=iso.split('-').map(Number);return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5)}
+  function addDays(iso,n){var d=isoToDate(iso);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  function hhmm(v){ // "2026-11-30T06:21:00+02:00" -> 06:21 (as written, Israel time)
+    if(!v) return '--:--'; var m=String(v).match(/T(\d{2}:\d{2})/); if(m) return m[1];
+    var d=new Date(v); if(isNaN(d)) return '--:--';
+    var p=parts(d); return p.hour+':'+p.minute;
+  }
+  function getJSON(url,opts){return fetch(url,opts||{}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 
   /* ---------- clock + dates ---------- */
+  var lastDay='';
   function tick(){
-    var now=new Date();
-    var p=jerusalemParts(now);
-    $('time').textContent = (p.hour==='24'?'00':p.hour)+':'+p.minute;
-    $('gdate').textContent = new Intl.DateTimeFormat('he-IL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
-    $('hdate').textContent = new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{timeZone:TZ,day:'numeric',month:'long',year:'numeric'}).format(now);
-    renderHolidayCountdown();
+    var now=new Date(), p=parts(now);
+    $('time').textContent=(p.hour==='24'?'00':p.hour)+':'+p.minute;
+    var t=todayISO();
+    if(t!==lastDay){
+      lastDay=t;
+      $('gdate').textContent=new Intl.DateTimeFormat('he-IL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+      $('hdate').textContent=new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{timeZone:TZ,day:'numeric',month:'long',year:'numeric'}).format(now);
+      renderHolidays(); loadZmanim(); loadShabbat();
+    }
   }
-  setInterval(tick, 1000);
 
   /* ---------- weather icons ---------- */
-  var C='#cfd3d8', CD='#8d949b', O='#F47B20', B='#6fb1e8';
-  function sun(cx,cy,r,rays){
-    var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+O+'"/>';
-    for(var i=0;i<8;i++){var a=i*Math.PI/4,x1=cx+Math.cos(a)*(r+5),y1=cy+Math.sin(a)*(r+5),x2=cx+Math.cos(a)*(r+rays),y2=cy+Math.sin(a)*(r+rays);
-      s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+O+'" stroke-width="3.5" stroke-linecap="round"/>'}
-    return s;
-  }
-  function cloud(fill,dx,dy){return '<path transform="translate('+(dx||0)+','+(dy||0)+')" d="M18 46a10 10 0 0 1 2-19.8A14 14 0 0 1 47 29a8.5 8.5 0 0 1-1 17z" fill="'+fill+'"/>'}
+  var C='#cfd3d8',CD='#8d949b',O='#F47B20',B='#6fb1e8';
+  function sun(cx,cy,r,rays){var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+O+'"/>';for(var i=0;i<8;i++){var a=i*Math.PI/4;s+='<line x1="'+(cx+Math.cos(a)*(r+5)).toFixed(1)+'" y1="'+(cy+Math.sin(a)*(r+5)).toFixed(1)+'" x2="'+(cx+Math.cos(a)*(r+rays)).toFixed(1)+'" y2="'+(cy+Math.sin(a)*(r+rays)).toFixed(1)+'" stroke="'+O+'" stroke-width="3.5" stroke-linecap="round"/>'}return s}
+  function cloud(f,dx,dy){return '<path transform="translate('+(dx||0)+','+(dy||0)+')" d="M18 46a10 10 0 0 1 2-19.8A14 14 0 0 1 47 29a8.5 8.5 0 0 1-1 17z" fill="'+f+'"/>'}
   var MOON='<path d="M38 12a19 19 0 1 0 14 32A16 16 0 0 1 38 12z" fill="#e8e2c8"/>';
-  function icon(kind,day){
-    var inner;
-    switch(kind){
-      case 'clear': inner = day? sun(32,32,12,9) : MOON; break;
-      case 'partly': inner = (day? sun(24,24,9,7) : '<g transform="translate(-8,-8) scale(.7)">'+MOON+'</g>')+cloud(C,2,6); break;
-      case 'cloud': inner = cloud(C,0,2); break;
-      case 'fog': inner = cloud(CD,0,-4)+'<g stroke="'+C+'" stroke-width="3.5" stroke-linecap="round"><line x1="14" y1="44" x2="50" y2="44"/><line x1="20" y1="51" x2="56" y2="51"/></g>'; break;
-      case 'rain': inner = cloud(CD,0,-6)+'<g stroke="'+B+'" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="44" x2="21" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="42" y1="44" x2="39" y2="54"/></g>'; break;
-      case 'snow': inner = cloud(CD,0,-6)+'<g fill="#fff"><circle cx="24" cy="48" r="2.8"/><circle cx="33" cy="52" r="2.8"/><circle cx="42" cy="48" r="2.8"/></g>'; break;
-      case 'storm': inner = cloud('#6b7279',0,-6)+'<polygon points="34,36 26,50 33,50 30,60 42,44 35,44 38,36" fill="'+O+'"/>'; break;
-      default: inner = cloud(C,0,2);
-    }
-    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+inner+'</svg>';
-  }
-  function wmo(code){
-    if(code===0) return ['clear','בהיר'];
-    if(code===1) return ['clear','בהיר ברובו'];
-    if(code===2) return ['partly','מעונן חלקית'];
-    if(code===3) return ['cloud','מעונן'];
-    if(code===45||code===48) return ['fog','ערפל'];
-    if(code>=51&&code<=57) return ['rain','טפטוף'];
-    if(code>=61&&code<=67) return ['rain','גשם'];
-    if(code>=71&&code<=77) return ['snow','שלג'];
-    if(code>=80&&code<=82) return ['rain','ממטרים'];
-    if(code===85||code===86) return ['snow','ממטרי שלג'];
-    if(code>=95) return ['storm','סופת רעמים'];
-    return ['cloud','מעונן'];
-  }
+  function icon(k,day){var i;switch(k){
+    case 'clear':i=day?sun(32,32,12,9):MOON;break;
+    case 'partly':i=(day?sun(24,24,9,7):'<g transform="translate(-8,-8) scale(.7)">'+MOON+'</g>')+cloud(C,2,6);break;
+    case 'cloud':i=cloud(C,0,2);break;
+    case 'fog':i=cloud(CD,0,-4)+'<g stroke="'+C+'" stroke-width="3.5" stroke-linecap="round"><line x1="14" y1="44" x2="50" y2="44"/><line x1="20" y1="51" x2="56" y2="51"/></g>';break;
+    case 'rain':i=cloud(CD,0,-6)+'<g stroke="'+B+'" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="44" x2="21" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="42" y1="44" x2="39" y2="54"/></g>';break;
+    case 'snow':i=cloud(CD,0,-6)+'<g fill="#fff"><circle cx="24" cy="48" r="2.8"/><circle cx="33" cy="52" r="2.8"/><circle cx="42" cy="48" r="2.8"/></g>';break;
+    case 'storm':i=cloud('#6b7279',0,-6)+'<polygon points="34,36 26,50 33,50 30,60 42,44 35,44 38,36" fill="'+O+'"/>';break;
+    default:i=cloud(C,0,2)}
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+i+'</svg>'}
+  function wmo(c){
+    if(c===0)return['clear','בהיר'];if(c===1)return['clear','בהיר ברובו'];if(c===2)return['partly','מעונן חלקית'];if(c===3)return['cloud','מעונן'];
+    if(c===45||c===48)return['fog','ערפל'];if(c>=51&&c<=57)return['rain','טפטוף'];if(c>=61&&c<=67)return['rain','גשם'];
+    if(c>=71&&c<=77)return['snow','שלג'];if(c>=80&&c<=82)return['rain','ממטרים'];if(c===85||c===86)return['snow','ממטרי שלג'];if(c>=95)return['storm','סופת רעמים'];
+    return['cloud','מעונן']}
 
   /* ---------- weather ---------- */
-  var DEMO_WEATHER = {current:{temperature_2m:21.4,apparent_temperature:19.8,relative_humidity_2m:46,weather_code:2,wind_speed_10m:14,is_day:1},
-    daily:{time:[0,1,2,3,4].map(function(i){var d=new Date(Date.now()+i*864e5);var p=jerusalemParts(d);return p.year+'-'+p.month+'-'+p.day}),
-      weather_code:[2,3,61,0,1],temperature_2m_max:[22,20,17,19,23],temperature_2m_min:[11,10,9,8,11]}};
-  function renderWeather(w, stamp){
-    var c=w.current, k=wmo(c.weather_code), day=c.is_day!==0;
-    $('nowIcon').innerHTML = icon(k[0],day);
-    $('temp').innerHTML = Math.round(c.temperature_2m)+'<sup>°</sup>';
-    $('desc').textContent = k[1];
-    $('feels').textContent = Math.round(c.apparent_temperature)+'°';
-    $('hum').textContent = Math.round(c.relative_humidity_2m)+'%';
-    $('wind').textContent = Math.round(c.wind_speed_10m)+' קמ״ש';
+  var DEMO_W={current:{temperature_2m:21.4,apparent_temperature:19.8,relative_humidity_2m:46,weather_code:2,wind_speed_10m:14,is_day:1},
+    daily:{time:[0,1,2,3].map(function(i){return addDays(todayISO(),i)}),weather_code:[2,3,61,0],temperature_2m_max:[22,20,17,19],temperature_2m_min:[11,10,9,8]}};
+  function renderWeather(w){
+    var c=w.current,k=wmo(c.weather_code);
+    $('nowIcon').innerHTML=icon(k[0],c.is_day!==0);
+    $('temp').innerHTML=Math.round(c.temperature_2m)+'<sup>°</sup>';
+    $('desc').textContent=k[1];
+    $('hum').textContent=Math.round(c.relative_humidity_2m)+'%';
+    $('feels').textContent=Math.round(c.apparent_temperature)+'°';
+    $('wind').textContent=Math.round(c.wind_speed_10m)+' קמ״ש';
     var h='';
-    w.daily.time.slice(0,5).forEach(function(t,i){
-      var d=isoToDate(t), name = i===0?'היום': i===1?'מחר': new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'short'}).format(d);
+    w.daily.time.slice(0,3).forEach(function(t,i){
+      var name=i===0?'היום':i===1?'מחר':new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'long'}).format(isoToDate(t));
       var kk=wmo(w.daily.weather_code[i]);
-      h+='<div class="day'+(i===0?' first':'')+'"><div class="n">'+name+'</div>'+icon(kk[0],true)+
-         '<span class="hi">'+Math.round(w.daily.temperature_2m_max[i])+'°</span><span class="lo">'+Math.round(w.daily.temperature_2m_min[i])+'°</span></div>';
+      h+='<div class="day'+(i===0?' first':'')+'"><div class="n">'+name+'</div>'+icon(kk[0],true)+'<div class="tmp"><span class="hi">'+Math.round(w.daily.temperature_2m_max[i])+'°</span><span class="lo">'+Math.round(w.daily.temperature_2m_min[i])+'°</span></div></div>';
     });
     $('fc').innerHTML=h;
-    wOK=stamp;
-    setStatus();
   }
-  var wOK=0, hOK=0;
   function loadWeather(){
-    if(DEMO){renderWeather(DEMO_WEATHER,Date.now());return}
-    var url='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'+
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FJerusalem&forecast_days=5&wind_speed_unit=kmh';
-    fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(w){
-      save('w',{w:w,t:Date.now()}); renderWeather(w,Date.now());
-    }).catch(function(){
-      var c=load('w'); if(c){renderWeather(c.w,c.t)} setStatus(true);
-    });
+    if(DEMO){renderWeather(DEMO_W);return}
+    var u='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FJerusalem&forecast_days=3&wind_speed_unit=kmh';
+    getJSON(u,{cache:'no-store'}).then(function(w){save('w',w);renderWeather(w);net(true)}).catch(function(){var c=load('w');if(c)renderWeather(c);net(false)});
   }
 
-  /* ---------- holidays ---------- */
-  var holidays=[]; // [{iso,name}]
+  /* ---------- daily times (Hebcal zmanim) ---------- */
+  var ZROWS=[['sunrise','נץ החמה'],['sofZmanShma','סוף זמן קריאת שמע'],['chatzot','חצות היום'],['sunset','שקיעה'],['tzeit85deg','צאת הכוכבים']];
+  function renderZmanim(t){
+    var h='';ZROWS.forEach(function(r){h+='<div class="z"><span>'+r[1]+'</span><b>'+hhmm(t&&t[r[0]])+'</b></div>'});
+    $('zrows').innerHTML=h;
+  }
+  function loadZmanim(){
+    if(DEMO){renderZmanim({sunrise:'T06:30',sofZmanShma:'T08:58',chatzot:'T11:32',minchaGedola:'T12:02',sunset:'T16:35',tzeit85deg:'T17:03'});return}
+    var u='https://www.hebcal.com/zmanim?cfg=json&latitude='+LAT+'&longitude='+LON+'&tzid='+TZ+'&date='+todayISO();
+    getJSON(u).then(function(j){var t=j.times||{};save('z',t);renderZmanim(t)}).catch(function(){renderZmanim(load('z'))});
+  }
+
+  /* ---------- Shabbat (Hebcal) ---------- */
+  function renderShabbat(items){
+    var par='',can='',hav='';
+    (items||[]).forEach(function(it){
+      if(it.category==='parashat') par=it.hebrew||it.title;
+      if(it.category==='candles') can=hhmm(it.date);
+      if(it.category==='havdalah') hav=hhmm(it.date);
+    });
+    $('parasha').textContent=par; $('candles').textContent=can||'--:--'; $('havdalah').textContent=hav||'--:--';
+  }
+  function loadShabbat(){
+    if(DEMO){renderShabbat([{category:'parashat',hebrew:'פרשת ויצא'},{category:'candles',date:'2026-12-04T16:18:00+02:00'},{category:'havdalah',date:'2026-12-05T17:15:00+02:00'}]);return}
+    var u='https://www.hebcal.com/shabbat?cfg=json&latitude='+LAT+'&longitude='+LON+'&tzid='+TZ+'&M=on&lg=he';
+    getJSON(u).then(function(j){save('s',j.items);renderShabbat(j.items)}).catch(function(){renderShabbat(load('s'))});
+  }
+
+  /* ---------- holidays (Hebcal) ---------- */
+  var holidays=[];
   function cleanHolidays(items){
-    var out=[], last={};
+    var out=[],last={};
     items.sort(function(a,b){return a.date<b.date?-1:1});
     items.forEach(function(it){
-      var raw=it.hebrew||it.title; if(!raw||it.category!=='holiday') return;
-      if(/^ערב |ראש חודש|חול המועד|פרשת|הבדלה|הדלקת/.test(raw)) return;
-      var name=raw.replace(/\s*\(.*?\)\s*/g,'').replace(/:.*$/,'')
-                  .replace(/\s+(יום\s+)?[א-ת]{1,2}[׳']\s*$/,'').replace(/\s+\d{4}\s*$/,'').trim();
+      var raw=it.hebrew||it.title;if(!raw||it.category!=='holiday')return;
+      if(/^ערב |ראש חודש|חול המועד|פרשת|הבדלה|הדלקת/.test(raw))return;
+      var name=raw.replace(/\s*\(.*?\)\s*/g,'').replace(/:.*$/,'').replace(/\s+(יום\s+)?[א-ת]{1,2}[׳']\s*$/,'').replace(/\s+\d{4}\s*$/,'').trim();
       var iso=it.date.slice(0,10);
       if(last[name]&&Math.abs((isoToDate(iso)-isoToDate(last[name]))/864e5)<=9){last[name]=iso;return}
-      last[name]=iso;
-      out.push({iso:iso,name:name});
+      last[name]=iso;out.push({iso:iso,name:name});
     });
     return out;
   }
-  var DEMO_HOL=function(){var t=todayISO().split('-').map(Number);function add(n){var d=new Date(Date.UTC(t[0],t[1]-1,t[2]+n,12));return d.toISOString().slice(0,10)}
-    return [{iso:add(3),name:'חנוכה'},{iso:add(12),name:'עשרה בטבת'},{iso:add(48),name:'ט״ו בשבט'},{iso:add(80),name:'פורים'},{iso:add(110),name:'פסח'}]};
   function loadHolidays(){
-    if(DEMO){holidays=DEMO_HOL();hOK=Date.now();renderHolidays();return}
-    var y=parseInt(todayISO().slice(0,4),10), all=[], pending=2, failed=false;
+    if(DEMO){var t=todayISO();holidays=[{iso:addDays(t,3),name:'חנוכה'},{iso:addDays(t,12),name:'עשרה בטבת'},{iso:addDays(t,48),name:'ט״ו בשבט'},{iso:addDays(t,80),name:'פורים'},{iso:addDays(t,110),name:'פסח'}];renderHolidays();return}
+    var y=parseInt(todayISO().slice(0,4),10),all=[],pending=2,failed=false;
     [y,y+1].forEach(function(yr){
-      var url='https://www.hebcal.com/hebcal?v=1&cfg=json&year='+yr+'&month=x&maj=on&min=on&mod=on&mf=on&i=on&lg=he&ss=off&nx=off';
-      fetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){all=all.concat(j.items||[])}).catch(function(){failed=true}).then(function(){
-        if(--pending) return;
-        if(failed&&!all.length){var c=load('h'); if(c){holidays=c.h;hOK=c.t;renderHolidays()} setStatus(true); return}
-        holidays=cleanHolidays(all); hOK=Date.now(); save('h',{h:holidays,t:hOK}); renderHolidays();
-      });
+      getJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&year='+yr+'&month=x&maj=on&min=on&mod=on&mf=on&i=on&lg=he&ss=off&nx=off')
+        .then(function(j){all=all.concat(j.items||[])}).catch(function(){failed=true}).then(function(){
+          if(--pending)return;
+          if(failed&&!all.length){var c=load('h');if(c){holidays=c;renderHolidays()}return}
+          holidays=cleanHolidays(all);save('h',holidays);renderHolidays();
+        });
     });
   }
-  function renderHolidayCountdown(){ if($('hlist') && holidays.length && window._lastDay!==todayISO()){window._lastDay=todayISO();renderHolidays()} }
   function renderHolidays(){
-    var up=holidays.filter(function(h){return dayDiff(h.iso)>=0}).slice(0,5), html='';
+    var up=holidays.filter(function(h){return dayDiff(h.iso)>=0}).slice(0,5),html='';
     up.forEach(function(h,i){
-      var n=dayDiff(h.iso), d=isoToDate(h.iso);
-      var when = n===0?'היום': n===1?'מחר': 'בעוד '+n+' ימים';
-      var ds = new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(d);
-      html+='<div class="hol'+(i===0?' next':'')+(n===0?' today':'')+'"><div><div class="nm">'+h.name+'</div><div class="dt">'+ds+'</div></div><div class="badge">'+when+'</div></div>';
+      var n=dayDiff(h.iso),ds=new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(isoToDate(h.iso));
+      html+='<div class="hol'+(i===0?' next':'')+(n===0?' today':'')+'"><div><div class="nm">'+esc(h.name)+'</div><div class="dt">'+ds+'</div></div><div class="badge">'+(n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים')+'</div></div>';
     });
-    $('hlist').innerHTML = html || '<div class="hol"><div class="nm">אין נתונים כרגע</div></div>';
+    $('hlist').innerHTML=html||'<div class="hol"><div class="nm">אין נתונים כרגע</div></div>';
   }
 
-  /* ---------- status ---------- */
-  function setStatus(bad){
-    var el=$('status'), t=Math.max(wOK,hOK);
-    if(bad){el.className='st bad';el.textContent='אין חיבור לאינטרנט, מוצג המידע האחרון'+(t?' מ-'+new Intl.DateTimeFormat('he-IL',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(t)):'');return}
-    el.className='st';
-    el.textContent='עודכן '+new Intl.DateTimeFormat('he-IL',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(t||Date.now()));
+  /* ---------- management announcements (message.json) ---------- */
+  var msgs=[],msgIdx=0,msgTimer=null,msgSig='';
+  function sizeFor(t){var n=t.length;return n<35?118:n<70?88:n<120?72:58}
+  function renderMsgs(){
+    var h='',d='';
+    msgs.forEach(function(m,i){
+      h+='<div class="msg'+(i===0?' on':'')+'"><div class="k">'+esc(m.kicker||'הודעת הנהלה')+'</div><div class="t" style="font-size:'+sizeFor(m.text)+'px">'+esc(m.text)+'</div>'+(m.from?'<div class="f">'+esc(m.from)+'</div>':'')+'</div>';
+      d+='<i'+(i===0?' class="on"':'')+'></i>';
+    });
+    $('msgs').innerHTML=h;$('dots').innerHTML=msgs.length>1?d:'';
+    msgIdx=0;clearInterval(msgTimer);
+    if(msgs.length>1)msgTimer=setInterval(function(){
+      var els=document.querySelectorAll('.msg'),ds=document.querySelectorAll('.dots i');
+      els[msgIdx].classList.remove('on');ds[msgIdx].classList.remove('on');
+      msgIdx=(msgIdx+1)%msgs.length;els[msgIdx].classList.add('on');ds[msgIdx].classList.add('on');
+    },14000);
+  }
+  function applyMessage(j){
+    var list=j.messages||(j.text?[{kicker:j.kicker,text:j.text,from:j.from}]:[]);
+    list=list.filter(function(m){return m&&m.text});
+    if(!list.length)list=[{kicker:'הודעת הנהלה',text:'ברוכים הבאים לאסף ייצור אביזרים'}];
+    var sig=JSON.stringify(list);if(sig!==msgSig){msgSig=sig;msgs=list;renderMsgs()}
+    var imp=(j.important||'').trim();$('important').classList.toggle('show',!!imp);$('impTx').textContent=imp;
+    var notes=(j.notes||[]).filter(Boolean);$('notes').classList.toggle('show',notes.length>0);
+    $('notesList').innerHTML=notes.map(function(n){return '<li>'+esc(n)+'</li>'}).join('');
+  }
+  function loadMessage(){
+    if(DEMO){var full=new URLSearchParams(location.search).has('full');applyMessage({messages:[{kicker:'הודעת הנהלה',text:'ברוכים הבאים לאסף ייצור אביזרים, שיהיה לכולם בוקר נפלא'}],notes:full?['הודעה לדוגמה ראשונה','הודעה לדוגמה שנייה']:[],important:full?'הודעה חשובה לדוגמה':''});return}
+    getJSON('message.json?t='+Date.now(),{cache:'no-store'}).then(function(j){save('m',j);applyMessage(j)}).catch(function(){var c=load('m');applyMessage(c||{})});
   }
 
-  tick(); loadWeather(); loadHolidays();
-  setInterval(loadWeather, 15*60*1000);
-  setInterval(loadHolidays, 6*60*60*1000);
-  setTimeout(function(){location.reload()}, 12*60*60*1000);   // fresh start twice a day
+  /* ---------- ynet ticker ---------- */
+  var TAGS={flash:'מבזק',sport:'ספורט',news:'חדשות'};
+  var newsSig='',anim=null;
+  var DEMO_NEWS=[{c:'flash',t:'כותרת לדוגמה: כאן יופיעו מבזקי החדשות של ynet בזמן אמת'},{c:'sport',t:'כותרת לדוגמה: כאן יופיעו דיווחי הספורט של ynet'},{c:'news',t:'כותרת לדוגמה: כאן יופיעו כותרות החדשות המרכזיות'},{c:'flash',t:'כותרת לדוגמה: הרצועה רצה ברציפות בתחתית המסך'},{c:'sport',t:'כותרת לדוגמה: עדכוני ספורט'}];
+  function rss(url,cat,n){
+    return fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){
+      var d=new DOMParser().parseFromString(x,'text/xml'),out=[];
+      [].forEach.call(d.querySelectorAll('item > title'),function(el){var t=(el.textContent||'').trim();if(t&&out.length<n)out.push({c:cat,t:t})});
+      if(!out.length)throw 0;return out});
+  }
+  function interleave(lists){var out=[],i=0;while(lists.some(function(l){return i<l.length})){lists.forEach(function(l){if(i<l.length)out.push(l[i])});i++}return out}
+  function fetchNews(){
+    if(DEMO)return Promise.resolve(DEMO_NEWS);
+    var base='https://www.ynet.co.il/Integration/';
+    var direct=Promise.all([rss(base+'StoryRss1854.xml','flash',12).catch(function(){return[]}),rss(base+'StoryRss3.xml','sport',10).catch(function(){return[]}),rss(base+'StoryRss2.xml','news',10).catch(function(){return[]})])
+      .then(function(l){var it=interleave(l);if(!it.length)throw 0;return it});
+    return direct.catch(function(){return getJSON(REPO_RAW+'?t='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(function(j){if(!j.items||!j.items.length)throw 0;return j.items})})
+      .catch(function(){return getJSON('news.json?t='+Date.now(),{cache:'no-store'}).then(function(j){return j.items})});
+  }
+  function buildTicker(items){
+    var sig=items.map(function(i){return i.t}).join('|');if(sig===newsSig)return;newsSig=sig;
+    var one=items.map(function(i){return '<span class="it '+i.c+'"><span class="tg">'+(TAGS[i.c]||'חדשות')+'</span><span>'+esc(i.t)+'</span></span><span class="sep"></span>'}).join('');
+    var track=$('track'),vw=track.parentNode.clientWidth||1500;
+    track.innerHTML='<div class="copy">'+one+'</div>';
+    var w=track.firstChild.getBoundingClientRect().width/(parseFloat(getComputedStyle($('stage')).transform.split('(')[1])||1);
+    var reps=Math.max(1,Math.ceil((vw+50)/Math.max(w,1)));
+    var copy='';for(var i=0;i<reps;i++)copy+=one;
+    track.innerHTML='<div class="copy">'+copy+'</div><div class="copy">'+copy+'</div>';
+    var W=track.firstChild.offsetWidth;
+    if(anim)anim.cancel();
+    anim=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+W+'px)'}],{duration:W/105*1000,iterations:Infinity,easing:'linear'});
+  }
+  function loadNews(){fetchNews().then(function(items){save('n',items);buildTicker(items);net(true)}).catch(function(){var c=load('n');if(c)buildTicker(c);else buildTicker([{c:'news',t:'ברוכים הבאים לאסף ייצור אביזרים'}]);net(false)})}
+
+  var netBad=0;
+  function net(ok){netBad=ok?0:netBad+1;$('offline').textContent=netBad>=2?'אין חיבור, מוצג המידע האחרון':''}
+
+  /* ---------- go ---------- */
+  tick();setInterval(tick,1000);
+  loadWeather();loadHolidays();loadMessage();loadNews();
+  setInterval(loadWeather,15*60*1000);
+  setInterval(loadHolidays,6*60*60*1000);
+  setInterval(loadMessage,2*60*1000);
+  setInterval(loadNews,5*60*1000);
+  setTimeout(function(){location.reload()},12*60*60*1000);
 })();
 </script>
 </body>
