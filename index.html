@@ -38,7 +38,7 @@ header{height:150px;flex:none;display:flex;align-items:center;justify-content:sp
 .dates .h{font-size:34px;font-weight:300;color:var(--orange)}
 
 /* main */
-main{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding:32px 64px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:32px 64px}
 .panel{background:var(--panel);border-radius:24px;padding:28px 44px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .label{font-size:34px;font-weight:600;color:var(--gray);display:flex;align-items:center;gap:16px;margin-bottom:12px}
 .label::before{content:"";width:14px;height:34px;background:var(--orange);border-radius:3px}
@@ -66,9 +66,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;
 .list{display:flex;flex-direction:column;gap:14px;margin-top:10px;flex:1;min-height:0}
 .hol{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:1;background:var(--panel-2);border-radius:18px;padding:12px 30px;border-inline-start:10px solid var(--panel-2)}
 .hol.next{border-inline-start-color:var(--orange);background:#2c2a28}
-.hol .nm{font-size:46px;font-weight:600;line-height:1.15}
+.hol .nm{white-space:nowrap;font-size:42px;font-weight:600;line-height:1.15}
 .hol .dt{font-size:30px;color:var(--gray);font-weight:300;margin-top:4px}
-.hol .badge{flex:none;font-size:34px;font-weight:600;color:#000;background:var(--orange);border-radius:999px;padding:8px 26px;white-space:nowrap}
+.hol .badge{flex:none;font-size:30px;font-weight:600;color:#000;background:var(--orange);border-radius:999px;padding:6px 22px;white-space:nowrap}
 .hol:not(.next) .badge{background:transparent;color:var(--text);border:2px solid #4a4f55}
 .hol.today .badge{background:var(--orange);color:#000;border:none}
 
