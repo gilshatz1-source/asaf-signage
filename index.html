@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח כניסה אסף ייצור אביזרים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: 1920x1080 stage, scaled to fit. Right column = weather (primary), left column = holidays. Header = brand + clock. */
+:root{
+  --bg:#0f1011;
+  --panel:#1b1d1f;
+  --panel-2:#25282b;
+  --orange:#F47B20;
+  --gray:#8d949b;
+  --text:#f4f4f2;
+  --font:'Heebo','Arial Hebrew',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--font);color:var(--text)}
+#stage{position:absolute;top:0;left:0;width:1920px;height:1080px;background:var(--bg);transform-origin:top left;display:flex;flex-direction:column}
+
+/* header */
+header{height:150px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-bottom:6px solid var(--orange);background:#000}
+.brand{display:flex;align-items:center;gap:28px}
+.brand .mark{font-size:96px;font-weight:800;letter-spacing:2px;line-height:1;color:var(--text)}
+.brand .rule{width:6px;height:76px;background:var(--orange)}
+.brand .sub{font-size:40px;font-weight:300;color:var(--gray);line-height:1.2}
+.brand .sub b{display:block;font-weight:600;color:var(--text);font-size:44px}
+.clock{text-align:left;direction:ltr}
+.clock .time{font-size:104px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.clockwrap{display:flex;align-items:center;gap:40px}
+.dates{direction:rtl;text-align:right;line-height:1.25}
+.dates .g{font-size:40px;font-weight:600}
+.dates .h{font-size:34px;font-weight:300;color:var(--orange)}
+
+/* main */
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding:32px 64px}
+.panel{background:var(--panel);border-radius:24px;padding:28px 44px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.label{font-size:34px;font-weight:600;color:var(--gray);display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.label::before{content:"";width:14px;height:34px;background:var(--orange);border-radius:3px}
+
+/* weather */
+.now{display:flex;align-items:center;gap:48px;flex:1;min-height:0}
+.now .ic{width:210px;height:210px;flex:none}
+.now .temp{font-size:190px;font-weight:300;line-height:.9;direction:ltr;font-variant-numeric:tabular-nums}
+.now .temp sup{font-size:90px;font-weight:300;color:var(--orange);vertical-align:top;position:relative;top:18px}
+.now .desc{font-size:56px;font-weight:600}
+.now .city{font-size:44px;font-weight:300;color:var(--gray);margin-top:6px}
+.stats{display:flex;gap:24px;margin:4px 0 22px}
+.stat{flex:1;background:var(--panel-2);border-radius:16px;padding:14px 24px}
+.stat span{display:block;font-size:28px;color:var(--gray);font-weight:300}
+.stat b{font-size:42px;font-weight:600;direction:ltr;display:inline-block;font-variant-numeric:tabular-nums}
+.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.day{background:var(--panel-2);border-radius:18px;padding:14px 8px;text-align:center}
+.day.first{outline:3px solid var(--orange)}
+.day .n{font-size:32px;white-space:nowrap;font-weight:600}
+.day svg{width:76px;height:76px;margin:4px 0}
+.day .hi{font-size:42px;font-weight:600;direction:ltr;display:block;line-height:1.1}
+.day .lo{font-size:32px;color:var(--gray);direction:ltr;display:block;line-height:1.2}
+
+/* holidays */
+.list{display:flex;flex-direction:column;gap:14px;margin-top:10px;flex:1;min-height:0}
+.hol{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:1;background:var(--panel-2);border-radius:18px;padding:12px 30px;border-inline-start:10px solid var(--panel-2)}
+.hol.next{border-inline-start-color:var(--orange);background:#2c2a28}
+.hol .nm{font-size:46px;font-weight:600;line-height:1.15}
+.hol .dt{font-size:30px;color:var(--gray);font-weight:300;margin-top:4px}
+.hol .badge{flex:none;font-size:34px;font-weight:600;color:#000;background:var(--orange);border-radius:999px;padding:8px 26px;white-space:nowrap}
+.hol:not(.next) .badge{background:transparent;color:var(--text);border:2px solid #4a4f55}
+.hol.today .badge{background:var(--orange);color:#000;border:none}
+
+/* footer */
+footer{height:84px;flex:none;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-top:2px solid #2a2d30}
+footer .hello{font-size:42px;font-weight:600}
+footer .hello i{font-style:normal;color:var(--orange)}
+footer .st{font-size:26px;color:var(--gray);font-weight:300}
+footer .st.bad{color:var(--orange)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">
+      <div class="mark">אסף</div>
+      <div class="rule"></div>
+      <div class="sub"><b>ייצור אביזרים בע״מ</b>קבלן משנה תעשייתי</div>
+    </div>
+    <div class="clockwrap">
+      <div class="dates"><div class="g" id="gdate"></div><div class="h" id="hdate"></div></div>
+      <div class="clock"><div class="time" id="time">--:--</div></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="weather">
+      <div class="label">מזג אוויר</div>
+      <div class="now">
+        <div class="ic" id="nowIcon"></div>
+        <div>
+          <div class="temp" id="temp">--<sup>°</sup></div>
+        </div>
+        <div>
+          <div class="desc" id="desc">טוען נתונים</div>
+          <div class="city">ירוחם</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>מורגש כמו</span><b id="feels">--°</b></div>
+        <div class="stat"><span>לחות</span><b id="hum">--%</b></div>
+        <div class="stat"><span>רוח</span><b id="wind">-- קמ״ש</b></div>
+      </div>
+      <div class="fc" id="fc"></div>
+    </section>
+
+    <section class="panel" id="holidays">
+      <div class="label">חגים ומועדים</div>
+      <div class="list" id="hlist"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="hello">ברוכים הבאים ל<i>אסף</i> ייצור אביזרים</div>
+    <div class="st" id="status"></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var TZ = 'Asia/Jerusalem';
+  var LAT = 30.9878, LON = 34.9300;            // ירוחם
+  var params = new URLSearchParams(location.search);
+  var DEMO = params.has('demo');
+
+  /* ---------- scaling to any screen ---------- */
+  function fit(){
+    var s = Math.min(innerWidth/1920, innerHeight/1080);
+    var st = document.getElementById('stage');
+    st.style.transform = 'scale('+s+')';
+    st.style.left = ((innerWidth-1920*s)/2)+'px';
+    st.style.top  = ((innerHeight-1080*s)/2)+'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- helpers ---------- */
+  function $(id){return document.getElementById(id)}
+  function jerusalemParts(d){
+    var f = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+    var o={}; f.formatToParts(d).forEach(function(p){o[p.type]=p.value}); return o;
+  }
+  function todayISO(){var p=jerusalemParts(new Date());return p.year+'-'+p.month+'-'+p.day}
+  function dayDiff(iso){
+    var a=todayISO().split('-').map(Number), b=iso.split('-').map(Number);
+    return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/864e5);
+  }
+  function isoToDate(iso){var p=iso.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2],12))}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+
+  /* ---------- clock + dates ---------- */
+  function tick(){
+    var now=new Date();
+    var p=jerusalemParts(now);
+    $('time').textContent = (p.hour==='24'?'00':p.hour)+':'+p.minute;
+    $('gdate').textContent = new Intl.DateTimeFormat('he-IL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+    $('hdate').textContent = new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{timeZone:TZ,day:'numeric',month:'long',year:'numeric'}).format(now);
+    renderHolidayCountdown();
+  }
+  setInterval(tick, 1000);
+
+  /* ---------- weather icons ---------- */
+  var C='#cfd3d8', CD='#8d949b', O='#F47B20', B='#6fb1e8';
+  function sun(cx,cy,r,rays){
+    var s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+O+'"/>';
+    for(var i=0;i<8;i++){var a=i*Math.PI/4,x1=cx+Math.cos(a)*(r+5),y1=cy+Math.sin(a)*(r+5),x2=cx+Math.cos(a)*(r+rays),y2=cy+Math.sin(a)*(r+rays);
+      s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+O+'" stroke-width="3.5" stroke-linecap="round"/>'}
+    return s;
+  }
+  function cloud(fill,dx,dy){return '<path transform="translate('+(dx||0)+','+(dy||0)+')" d="M18 46a10 10 0 0 1 2-19.8A14 14 0 0 1 47 29a8.5 8.5 0 0 1-1 17z" fill="'+fill+'"/>'}
+  var MOON='<path d="M38 12a19 19 0 1 0 14 32A16 16 0 0 1 38 12z" fill="#e8e2c8"/>';
+  function icon(kind,day){
+    var inner;
+    switch(kind){
+      case 'clear': inner = day? sun(32,32,12,9) : MOON; break;
+      case 'partly': inner = (day? sun(24,24,9,7) : '<g transform="translate(-8,-8) scale(.7)">'+MOON+'</g>')+cloud(C,2,6); break;
+      case 'cloud': inner = cloud(C,0,2); break;
+      case 'fog': inner = cloud(CD,0,-4)+'<g stroke="'+C+'" stroke-width="3.5" stroke-linecap="round"><line x1="14" y1="44" x2="50" y2="44"/><line x1="20" y1="51" x2="56" y2="51"/></g>'; break;
+      case 'rain': inner = cloud(CD,0,-6)+'<g stroke="'+B+'" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="44" x2="21" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="42" y1="44" x2="39" y2="54"/></g>'; break;
+      case 'snow': inner = cloud(CD,0,-6)+'<g fill="#fff"><circle cx="24" cy="48" r="2.8"/><circle cx="33" cy="52" r="2.8"/><circle cx="42" cy="48" r="2.8"/></g>'; break;
+      case 'storm': inner = cloud('#6b7279',0,-6)+'<polygon points="34,36 26,50 33,50 30,60 42,44 35,44 38,36" fill="'+O+'"/>'; break;
+      default: inner = cloud(C,0,2);
+    }
+    return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+inner+'</svg>';
+  }
+  function wmo(code){
+    if(code===0) return ['clear','בהיר'];
+    if(code===1) return ['clear','בהיר ברובו'];
+    if(code===2) return ['partly','מעונן חלקית'];
+    if(code===3) return ['cloud','מעונן'];
+    if(code===45||code===48) return ['fog','ערפל'];
+    if(code>=51&&code<=57) return ['rain','טפטוף'];
+    if(code>=61&&code<=67) return ['rain','גשם'];
+    if(code>=71&&code<=77) return ['snow','שלג'];
+    if(code>=80&&code<=82) return ['rain','ממטרים'];
+    if(code===85||code===86) return ['snow','ממטרי שלג'];
+    if(code>=95) return ['storm','סופת רעמים'];
+    return ['cloud','מעונן'];
+  }
+
+  /* ---------- weather ---------- */
+  var DEMO_WEATHER = {current:{temperature_2m:21.4,apparent_temperature:19.8,relative_humidity_2m:46,weather_code:2,wind_speed_10m:14,is_day:1},
+    daily:{time:[0,1,2,3,4].map(function(i){var d=new Date(Date.now()+i*864e5);var p=jerusalemParts(d);return p.year+'-'+p.month+'-'+p.day}),
+      weather_code:[2,3,61,0,1],temperature_2m_max:[22,20,17,19,23],temperature_2m_min:[11,10,9,8,11]}};
+  function renderWeather(w, stamp){
+    var c=w.current, k=wmo(c.weather_code), day=c.is_day!==0;
+    $('nowIcon').innerHTML = icon(k[0],day);
+    $('temp').innerHTML = Math.round(c.temperature_2m)+'<sup>°</sup>';
+    $('desc').textContent = k[1];
+    $('feels').textContent = Math.round(c.apparent_temperature)+'°';
+    $('hum').textContent = Math.round(c.relative_humidity_2m)+'%';
+    $('wind').textContent = Math.round(c.wind_speed_10m)+' קמ״ש';
+    var h='';
+    w.daily.time.slice(0,5).forEach(function(t,i){
+      var d=isoToDate(t), name = i===0?'היום': i===1?'מחר': new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'short'}).format(d);
+      var kk=wmo(w.daily.weather_code[i]);
+      h+='<div class="day'+(i===0?' first':'')+'"><div class="n">'+name+'</div>'+icon(kk[0],true)+
+         '<span class="hi">'+Math.round(w.daily.temperature_2m_max[i])+'°</span><span class="lo">'+Math.round(w.daily.temperature_2m_min[i])+'°</span></div>';
+    });
+    $('fc').innerHTML=h;
+    wOK=stamp;
+    setStatus();
+  }
+  var wOK=0, hOK=0;
+  function loadWeather(){
+    if(DEMO){renderWeather(DEMO_WEATHER,Date.now());return}
+    var url='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'+
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FJerusalem&forecast_days=5&wind_speed_unit=kmh';
+    fetch(url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(w){
+      save('w',{w:w,t:Date.now()}); renderWeather(w,Date.now());
+    }).catch(function(){
+      var c=load('w'); if(c){renderWeather(c.w,c.t)} setStatus(true);
+    });
+  }
+
+  /* ---------- holidays ---------- */
+  var holidays=[]; // [{iso,name}]
+  function cleanHolidays(items){
+    var out=[], last={};
+    items.sort(function(a,b){return a.date<b.date?-1:1});
+    items.forEach(function(it){
+      var raw=it.hebrew||it.title; if(!raw||it.category!=='holiday') return;
+      if(/^ערב |ראש חודש|חול המועד|פרשת|הבדלה|הדלקת/.test(raw)) return;
+      var name=raw.replace(/\s*\(.*?\)\s*/g,'').replace(/:.*$/,'')
+                  .replace(/\s+(יום\s+)?[א-ת]{1,2}[׳']\s*$/,'').replace(/\s+\d{4}\s*$/,'').trim();
+      var iso=it.date.slice(0,10);
+      if(last[name]&&Math.abs((isoToDate(iso)-isoToDate(last[name]))/864e5)<=9){last[name]=iso;return}
+      last[name]=iso;
+      out.push({iso:iso,name:name});
+    });
+    return out;
+  }
+  var DEMO_HOL=function(){var t=todayISO().split('-').map(Number);function add(n){var d=new Date(Date.UTC(t[0],t[1]-1,t[2]+n,12));return d.toISOString().slice(0,10)}
+    return [{iso:add(3),name:'חנוכה'},{iso:add(12),name:'עשרה בטבת'},{iso:add(48),name:'ט״ו בשבט'},{iso:add(80),name:'פורים'},{iso:add(110),name:'פסח'}]};
+  function loadHolidays(){
+    if(DEMO){holidays=DEMO_HOL();hOK=Date.now();renderHolidays();return}
+    var y=parseInt(todayISO().slice(0,4),10), all=[], pending=2, failed=false;
+    [y,y+1].forEach(function(yr){
+      var url='https://www.hebcal.com/hebcal?v=1&cfg=json&year='+yr+'&month=x&maj=on&min=on&mod=on&mf=on&i=on&lg=he&ss=off&nx=off';
+      fetch(url).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){all=all.concat(j.items||[])}).catch(function(){failed=true}).then(function(){
+        if(--pending) return;
+        if(failed&&!all.length){var c=load('h'); if(c){holidays=c.h;hOK=c.t;renderHolidays()} setStatus(true); return}
+        holidays=cleanHolidays(all); hOK=Date.now(); save('h',{h:holidays,t:hOK}); renderHolidays();
+      });
+    });
+  }
+  function renderHolidayCountdown(){ if($('hlist') && holidays.length && window._lastDay!==todayISO()){window._lastDay=todayISO();renderHolidays()} }
+  function renderHolidays(){
+    var up=holidays.filter(function(h){return dayDiff(h.iso)>=0}).slice(0,5), html='';
+    up.forEach(function(h,i){
+      var n=dayDiff(h.iso), d=isoToDate(h.iso);
+      var when = n===0?'היום': n===1?'מחר': 'בעוד '+n+' ימים';
+      var ds = new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(d);
+      html+='<div class="hol'+(i===0?' next':'')+(n===0?' today':'')+'"><div><div class="nm">'+h.name+'</div><div class="dt">'+ds+'</div></div><div class="badge">'+when+'</div></div>';
+    });
+    $('hlist').innerHTML = html || '<div class="hol"><div class="nm">אין נתונים כרגע</div></div>';
+  }
+
+  /* ---------- status ---------- */
+  function setStatus(bad){
+    var el=$('status'), t=Math.max(wOK,hOK);
+    if(bad){el.className='st bad';el.textContent='אין חיבור לאינטרנט, מוצג המידע האחרון'+(t?' מ-'+new Intl.DateTimeFormat('he-IL',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(t)):'');return}
+    el.className='st';
+    el.textContent='עודכן '+new Intl.DateTimeFormat('he-IL',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(t||Date.now()));
+  }
+
+  tick(); loadWeather(); loadHolidays();
+  setInterval(loadWeather, 15*60*1000);
+  setInterval(loadHolidays, 6*60*60*1000);
+  setTimeout(function(){location.reload()}, 12*60*60*1000);   // fresh start twice a day
+})();
+</script>
+</body>
+</html>
