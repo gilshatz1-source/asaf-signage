@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הודעת מנהל אסף ייצור אביזרים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: 1920x1080 stage, big message centered between a header and a footer rule. The message text lives in message.json. */
+:root{--bg:#0f1011;--orange:#F47B20;--gray:#8d949b;--text:#f4f4f2;--font:'Heebo','Arial Hebrew',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--font);color:var(--text)}
+#stage{position:absolute;top:0;left:0;width:1920px;height:1080px;background:var(--bg);transform-origin:top left;display:flex;flex-direction:column}
+header{height:150px;flex:none;display:flex;align-items:center;padding:0 64px;border-bottom:6px solid var(--orange);background:#000}
+.brand{display:flex;align-items:center;gap:28px}
+.brand .mark{font-size:96px;font-weight:800;letter-spacing:2px;line-height:1}
+.brand .rule{width:6px;height:76px;background:var(--orange)}
+.brand .sub{font-size:40px;font-weight:300;color:var(--gray);line-height:1.2}
+.brand .sub b{display:block;font-weight:600;color:var(--text);font-size:44px}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:60px 140px}
+.card{width:100%;border-inline-start:16px solid var(--orange);padding:20px 64px}
+.kicker{font-size:40px;font-weight:600;color:var(--orange);margin-bottom:28px}
+.msg{font-size:96px;font-weight:800;line-height:1.25;text-wrap:balance}
+.from{font-size:40px;font-weight:300;color:var(--gray);margin-top:36px}
+footer{height:84px;flex:none;background:#000;border-top:2px solid #2a2d30;display:flex;align-items:center;padding:0 64px;font-size:30px;color:var(--gray)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">
+      <div class="mark">אסף</div>
+      <div class="rule"></div>
+      <div class="sub"><b>ייצור אביזרים בע״מ</b>קבלן משנה תעשייתי</div>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="kicker" id="kicker">הודעת הנהלה</div>
+      <div class="msg" id="msg">ברוכים הבאים לאסף ייצור אביזרים, שיהיה לכולם בוקר נפלא</div>
+      <div class="from" id="from"></div>
+    </div>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<script>
+(function(){
+  function fit(){
+    var s=Math.min(innerWidth/1920,innerHeight/1080), st=document.getElementById('stage');
+    st.style.transform='scale('+s+')';
+    st.style.left=((innerWidth-1920*s)/2)+'px';
+    st.style.top=((innerHeight-1080*s)/2)+'px';
+  }
+  addEventListener('resize',fit); fit();
+  // The message lives in message.json next to this page (fields: kicker, text, from).
+  function show(m){
+    if(m.kicker) document.getElementById('kicker').textContent=m.kicker;
+    if(m.text)   document.getElementById('msg').textContent=m.text;
+    document.getElementById('from').textContent=m.from||'';
+  }
+  fetch('message.json?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
+    try{localStorage.setItem('m',JSON.stringify(m))}catch(e){}
+    show(m);
+  }).catch(function(){
+    try{var c=JSON.parse(localStorage.getItem('m'));if(c)show(c)}catch(e){}
+  });
+  setTimeout(function(){location.reload()},60*60*1000);   // check for a new message every hour
+})();
+</script>
+</body>
+</html>
